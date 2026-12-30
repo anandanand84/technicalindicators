@@ -55,3 +55,38 @@ describe('MFI (Accumulation Distribution line)', function() {
     assert.deepEqual(MFI.calculate(myInput),  expectResult.slice().reverse(), 'Wrong Results while calculating next bar');
   });
 })
+
+describe('MFI unchanged typical price', function() {
+  const prices = [99,100,101,100,101,100,101,100,101,100,101,100,101,100,101,101,100];
+  const expected = [54.09, 46.40];
+
+  function makeInput(tiedVolume) {
+    const volume = prices.map(() => 1000);
+    volume[15] = tiedVolume;
+    return {
+      high: prices.slice(), low: prices.slice(), close: prices.slice(),
+      volume: volume, period: 14
+    };
+  }
+
+  [1000, 5000, 15000, 25000].forEach(function(tiedVolume) {
+    it('ignores unchanged typical price volume (' + tiedVolume + ')', function() {
+      const data = makeInput(tiedVolume);
+      assert.deepEqual(MFI.calculate(data), expected);
+
+    });
+    it('ignores unchanged typical price volume in streaming MFI (' + tiedVolume + ')', function() {
+      const data = makeInput(tiedVolume);
+      const streaming = new MFI({high: [], low: [], close: [], volume: [], period: 14});
+      const actual = [];
+      data.close.forEach(function(close, index) {
+        const result = streaming.nextValue({
+          high: data.high[index], low: data.low[index],
+          close: close, volume: data.volume[index]
+        });
+        if(result !== undefined) actual.push(result);
+      });
+      assert.deepEqual(actual, expected);
+    });
+  });
+});
