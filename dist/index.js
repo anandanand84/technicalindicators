@@ -202,7 +202,7 @@ class FixedSizeLinkedList extends LinkedList {
     }
     *iterator() {
         this.resetCursor();
-        while (this.next()) {
+        while (this.next() !== undefined) {
             yield this.current;
         }
     }
@@ -767,7 +767,7 @@ class SD extends Indicator {
             while (true) {
                 currentSet.push(tick);
                 mean = sma$$1.nextValue(tick);
-                if (mean) {
+                if (mean !== undefined) {
                     let sum = 0;
                     for (let x of currentSet.iterator()) {
                         sum = sum + (Math.pow((x - mean), 2));
@@ -823,7 +823,7 @@ class BollingerBands extends Indicator {
             while (true) {
                 calcSMA = sma$$1.nextValue(tick);
                 calcsd = sd$$1.nextValue(tick);
-                if (calcSMA) {
+                if (calcSMA !== undefined) {
                     let middle = format(calcSMA);
                     let upper = format(calcSMA + (calcsd * stdDev));
                     let lower = format(calcSMA - (calcsd * stdDev));
