@@ -53,7 +53,7 @@ export default class FixedSizeLinkedList extends LinkedList {
 
   *iterator() {
     this.resetCursor();
-    while(this.next()){
+    while(this.next() !== undefined){
       yield this.current;
     }
   }
